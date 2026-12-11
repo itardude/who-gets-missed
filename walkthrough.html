@@ -1,0 +1,612 @@
+<title>Inside Who Gets Missed</title>
+<style>
+:root{
+  --bg:#F5F7F8; --surface:#FFFFFF; --surface-2:#EDF0F2;
+  --ink:#15191C; --ink-2:#4A555F; --ink-3:#77838D;
+  --rule:#DCE2E6; --rule-2:#C4CDD4;
+  --miss:#B4362C; --miss-bg:#FBEEEC;
+  --alarm:#1F63C4; --alarm-bg:#EAF1FC;
+  --code-bg:#F1F4F6; --kw:#8A3A86; --str:#1F6B4A; --com:#77838D; --num:#9C5215;
+  --serif:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111417; --surface:#191D21; --surface-2:#22272C;
+  --ink:#E7EBEE; --ink-2:#AAB4BD; --ink-3:#7E8892;
+  --rule:#2B3238; --rule-2:#3A434A;
+  --miss:#F0827A; --miss-bg:#2A1A18;
+  --alarm:#7FB0F2; --alarm-bg:#15202F;
+  --code-bg:#14181B; --kw:#D79BD3; --str:#7FC9A3; --com:#7E8892; --num:#E0A470;
+}}
+:root[data-theme="dark"]{
+  --bg:#111417; --surface:#191D21; --surface-2:#22272C;
+  --ink:#E7EBEE; --ink-2:#AAB4BD; --ink-3:#7E8892;
+  --rule:#2B3238; --rule-2:#3A434A;
+  --miss:#F0827A; --miss-bg:#2A1A18;
+  --alarm:#7FB0F2; --alarm-bg:#15202F;
+  --code-bg:#14181B; --kw:#D79BD3; --str:#7FC9A3; --com:#7E8892; --num:#E0A470;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:16px;line-height:1.65;margin:0;-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr);gap:48px;
+  max-width:1180px;margin:0 auto;padding:0 28px 100px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}}
+main,.rail{min-width:0}
+
+.rail{position:sticky;top:0;align-self:start;padding-top:44px;max-height:100vh;overflow-y:auto}
+@media(max-width:900px){.rail{position:static;max-height:none;padding-top:24px;
+  border-bottom:1px solid var(--rule);margin-bottom:24px}}
+.rail-t{font:500 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:14px}
+.rail a{display:block;font-size:13.5px;color:var(--ink-2);text-decoration:none;
+  padding:5px 0 5px 12px;border-left:2px solid var(--rule);line-height:1.35}
+.rail a:hover{color:var(--ink);border-left-color:var(--rule-2)}
+.rail a.on{color:var(--ink);border-left-color:var(--ink);font-weight:500}
+.rail a:focus-visible,.tog:focus-visible{outline:2px solid var(--alarm);outline-offset:2px}
+
+header{padding:76px 0 40px;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.eyebrow{font:500 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:18px}
+h1{font-family:var(--serif);font-size:clamp(34px,5vw,50px);line-height:1.08;
+  font-weight:600;margin:0 0 18px;letter-spacing:-.015em;text-wrap:balance}
+.lede{font-size:18px;line-height:1.6;color:var(--ink-2);max-width:60ch;margin:0}
+.meta{margin-top:24px;font-size:13px;color:var(--ink-3);font-family:var(--mono)}
+
+section{padding:52px 0;border-bottom:1px solid var(--rule)}
+.num{font-family:var(--mono);font-size:12px;color:var(--ink-3);letter-spacing:.08em;
+  display:block;margin-bottom:10px}
+h2{font-family:var(--serif);font-size:29px;line-height:1.2;font-weight:600;
+  margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:15px;font-weight:600;margin:32px 0 10px;letter-spacing:-.005em}
+p{max-width:66ch;margin:0 0 15px}
+.sub{color:var(--ink-2);font-size:16.5px;max-width:64ch;margin:0 0 26px}
+strong{font-weight:600}
+em{font-style:italic;color:var(--ink-2)}
+
+.code{background:var(--code-bg);border:1px solid var(--rule);border-radius:7px;
+  overflow-x:auto;margin:0 0 6px}
+.code pre{margin:0;padding:15px 17px;font-family:var(--mono);font-size:12.9px;
+  line-height:1.62;white-space:pre}
+.file{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);
+  padding:8px 17px 0;display:block}
+.k{color:var(--kw)} .s{color:var(--str)} .c{color:var(--com);font-style:italic} .n{color:var(--num)}
+.mono{font-family:var(--mono);font-size:.9em;background:var(--surface-2);
+  padding:1px 5px;border-radius:4px;color:var(--ink-2)}
+
+.why{border-left:2px solid var(--rule-2);padding:2px 0 2px 16px;margin:16px 0 30px;
+  border-radius:0;max-width:66ch}
+.why-t{font:500 11px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:7px}
+.why p{margin:0;font-size:15.3px;color:var(--ink-2)}
+
+.flag{border-radius:7px;padding:15px 18px;margin:22px 0;max-width:66ch;font-size:15.3px}
+.flag p{margin:0;max-width:none}
+.f-miss{background:var(--miss-bg);border:1px solid var(--miss)}
+.f-alarm{background:var(--alarm-bg);border:1px solid var(--alarm)}
+.f-t{font-weight:600;display:block;margin-bottom:5px;font-size:14px}
+.f-miss .f-t{color:var(--miss)} .f-alarm .f-t{color:var(--alarm)}
+
+.tw{overflow-x:auto;margin:20px 0 26px}
+table{border-collapse:collapse;font-size:14.2px;width:100%;min-width:420px}
+th{text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3);padding:0 16px 8px 0;
+  border-bottom:1px solid var(--rule-2);white-space:nowrap}
+td{padding:9px 16px 9px 0;border-bottom:1px solid var(--rule);
+  font-variant-numeric:tabular-nums;vertical-align:top}
+td:first-child{color:var(--ink-2)}
+.vm{color:var(--miss);font-weight:600} .va{color:var(--alarm);font-weight:600}
+
+.tog{font:inherit;font-size:13.5px;background:var(--surface);color:var(--ink);
+  border:1px solid var(--rule-2);border-radius:6px;padding:7px 14px;cursor:pointer;
+  font-family:var(--mono)}
+.tog:hover{background:var(--surface-2)}
+.demo{background:var(--surface);border:1px solid var(--rule);border-radius:8px;
+  padding:18px;margin:20px 0 28px;max-width:66ch}
+.demo-txt{font-family:var(--mono);font-size:13px;line-height:1.72;margin:14px 0 0;
+  color:var(--ink-2);white-space:pre-wrap}
+.hit{background:var(--miss-bg);color:var(--miss);border-radius:3px;padding:0 3px}
+.gone{opacity:.28;text-decoration:line-through}
+
+svg{max-width:100%;height:auto}
+.dg{margin:26px 0 30px;overflow-x:auto}
+.dg text{font-family:var(--mono);font-size:11px;fill:var(--ink-2)}
+.dg .lab{fill:var(--ink);font-weight:600;font-size:11.5px}
+.dg rect{fill:var(--surface);stroke:var(--rule-2)}
+.dg line,.dg path{stroke:var(--rule-2);fill:none}
+
+ul{max-width:66ch;padding-left:20px;margin:0 0 16px}
+li{margin-bottom:7px}
+footer{padding:44px 0 0;color:var(--ink-3);font-size:13.5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+<nav class="rail">
+  <div class="rail-t">Contents</div>
+  <a href="#start">Orientation</a>
+  <a href="#v1">1 · Why v1 failed</a>
+  <a href="#labels">2 · Finding depression</a>
+  <a href="#mask">3 · Hiding the answer</a>
+  <a href="#split">4 · Honest splits</a>
+  <a href="#model">5 · The classifier</a>
+  <a href="#stats">6 · The statistics</a>
+  <a href="#gap">7 · The first finding</a>
+  <a href="#both">8 · Both directions</a>
+  <a href="#front">9 · The trade-off</a>
+  <a href="#fix">10 · Fixes that worked</a>
+  <a href="#outside">11 · Independent data</a>
+  <a href="#map">12 · Script map</a>
+</nav>
+
+<main>
+<header id="start">
+  <div class="eyebrow">Code walkthrough</div>
+  <h1>Inside Who&nbsp;Gets&nbsp;Missed</h1>
+  <p class="lede">Every script in the pipeline, what it computes, and the reasoning
+  behind each decision — written so you can defend any line of it under questioning.</p>
+  <div class="meta">Ihsaan Tariq · Sacramento City College Honors · Advisor: Prof. James Town</div>
+</header>
+
+<section>
+  <p class="sub">The whole project measures two numbers and compares them across groups.
+  Everything else is machinery built to make that comparison honest.</p>
+
+  <div class="flag f-miss"><span class="f-t">False negative — a miss</span>
+  <p>Someone is genuinely depressed, and the model says they are fine. In a school tool,
+  a student in distress is not flagged for help.</p></div>
+
+  <div class="flag f-alarm"><span class="f-t">False positive — a false alarm</span>
+  <p>Someone is fine, and the model says they are depressed. A student who needs nothing
+  is pulled into counseling, logged, possibly reported to parents.</p></div>
+
+  <p>Throughout this page, <span class="vm">red numbers</span> are misses and
+  <span class="va">blue numbers</span> are false alarms. The finding is that
+  ADHD-community writers get more of both.</p>
+
+  <div class="dg">
+  <svg viewBox="0 0 700 128" role="img" aria-label="Pipeline: three Reddit archives flow into dataset building, then training, then fairness evaluation.">
+    <rect x="1" y="18" width="112" height="26" rx="4"/><text x="10" y="35">r/depression</text>
+    <rect x="1" y="51" width="112" height="26" rx="4"/><text x="10" y="68">r/ADHD</text>
+    <rect x="1" y="84" width="112" height="26" rx="4"/><text x="10" y="101">r/CasualConv.</text>
+    <line x1="113" y1="31" x2="150" y2="60"/><line x1="113" y1="64" x2="150" y2="64"/>
+    <line x1="113" y1="97" x2="150" y2="68"/>
+    <rect x="150" y="42" width="132" height="44" rx="4"/>
+    <text class="lab" x="161" y="60">build dataset</text><text x="161" y="76">label · mask · split</text>
+    <line x1="282" y1="64" x2="320" y2="64"/><path d="M314 60l6 4-6 4"/>
+    <rect x="320" y="42" width="126" height="44" rx="4"/>
+    <text class="lab" x="331" y="60">train</text><text x="331" y="76">TF-IDF + logistic</text>
+    <line x1="446" y1="64" x2="484" y2="64"/><path d="M478 60l6 4-6 4"/>
+    <rect x="484" y="42" width="150" height="44" rx="4"/>
+    <text class="lab" x="495" y="60">measure fairness</text><text x="495" y="76">miss + alarm rates</text>
+  </svg>
+  </div>
+</section>
+
+<section id="v1">
+  <span class="num">01</span>
+  <h2>Why the first attempt found nothing</h2>
+  <p class="sub">Understanding v1's failure is the fastest way to understand why v2 is
+  built the way it is. Three separate flaws, each fatal on its own.</p>
+
+  <h3>Flaw one — the answer was left in the text</h3>
+  <div class="code"><span class="file">main.py · v1</span><pre class="py">DIAGNOSIS_PATTERNS = [
+    r'i was diagnosed with.{0,80}(?:depression)',
+    r'i have (?:depression)',
+]
+diagnosed = [p for p in depression_raw if is_diagnosed(p['text'])]
+df_diagnosed['label'] = 1        # text still contains "diagnosed with depression"</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>A post was labeled depressed <em>because</em> it contained the phrase "diagnosed with
+  depression" — and that phrase stayed in the text the model trained on. The classifier
+  scored 98% accuracy by keyword matching. When almost nothing is missed, no group can be
+  missed more than another. The disparity had nowhere to appear.</p></div>
+
+  <h3>Flaw two — "ADHD" was a guess about writing style</h3>
+  <div class="code"><span class="file">main.py · v1</span><pre class="py">def adhd_proxy(row):
+    score = 0
+    if row['ttr'] &gt; adhd_ttr:               score += 1
+    if row['hedging_rate'] &gt; adhd_hedging:   score += 1
+    if row['parenthetical_rate'] &gt; adhd_paren: score += 1
+    return 1 if score &gt;= 2 else 0           # 2 of 3 thresholds = "ADHD-style"</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>This labels a post ADHD if it clears two of three style thresholds. It never touches a
+  real person with ADHD. Worse, the audit showed it tagged casual-conversation posts as
+  "ADHD-style" 43% of the time versus 24% for depression posts — it was detecting chatty,
+  hedgy writing. And it defined the group using the very stylistic features the study was
+  supposed to test, which is circular.</p></div>
+
+  <h3>Flaw three — sixteen people</h3>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>The test set held 16 ADHD-style depressed posts. At a 6% base miss rate you would
+  expect one miss by chance. Observing zero proves nothing — and indeed <span class="mono">p
+  = 0.73</span>. v1 did not find the opposite result; it found no result. v2 tests on
+  1,196.</p></div>
+</section>
+
+<section id="labels">
+  <span class="num">02</span>
+  <h2>Deciding who is depressed</h2>
+  <p class="sub">There are no clinical records, so the label comes from what people say
+  about themselves — the standard method from the RSDD and SMHD corpora.</p>
+
+  <div class="code"><span class="file">v2_build_dataset.py</span><pre class="py">def sentence_label(sent_lower, diag_pats, self_pats):
+    """Return 'diag', 'self', or None for one lowercased sentence."""
+    if OTHER_PERSON.search(sent_lower) or NEGATION.search(sent_lower):
+        return None                       # "my mom's depression", "never diagnosed"
+    if any(p.search(sent_lower) for p in diag_pats):
+        if FIRST_PERSON.search(sent_lower):
+            return 'diag'                 # "I was diagnosed with depression"
+    if HEDGE.search(sent_lower):
+        return None                       # "maybe I'm depressed"
+    if any(p.search(sent_lower) for p in self_pats):
+        return 'self'                     # "my depression", "I've been depressed"
+    return None</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Three guards reject false labels. <strong>Negation</strong> catches "never diagnosed"
+  and "undiagnosed". <strong>Hedging</strong> catches "maybe I'm depressed" — uncertainty is
+  not a diagnosis. <strong>Third-party</strong> catches "my sister's depression". Each guard
+  trades recall for precision, which is the correct trade when a false label corrupts the
+  ground truth you are measuring against.</p></div>
+
+  <p>Group membership is separate and simpler: <strong>a post is ADHD-community if it came
+  from r/ADHD.</strong> Not a style judgment — the subreddit it was posted in. Of the 2,404
+  ADHD posts kept, 954 also state an explicit clinical diagnosis, and 1,268 name ADHD
+  directly in the text.</p>
+</section>
+
+<section id="mask">
+  <span class="num">03</span>
+  <h2>Hiding the answer from the model</h2>
+  <p class="sub">The single most important decision in the codebase, and the direct fix for
+  v1's fatal flaw.</p>
+
+  <div class="code"><span class="file">v2_build_dataset.py</span><pre class="py">MASK_RE = re.compile(
+    r'\b(?:depres\w*|adhd|attention[- ]deficit\w*|diagnos\w*|antidepres\w*|'
+    r'adderall|ritalin|vyvanse|concerta|prozac|zoloft|lexapro|sertraline|'
+    r'fluoxetine|escitalopram|bupropion|methylphenidate|…)\b', re.I)
+
+for s in sents:
+    if 'diagnos' in sl:  drop = True      # remove ALL diagnosis talk
+    if d:  dep_tier = d; drop = True      # remove the sentence that caused the label
+    if drop: matched.append(s)
+    else:    kept.append(s)
+
+masked = mask_terms(' '.join(kept))       # then mask condition words everywhere</pre></div>
+
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Two layers. First the sentence that triggered the label is <em>deleted</em>, so the
+  model cannot read the evidence that created its own target. Then every condition word and
+  thirty medication names are masked in <em>every</em> post, including controls — masking
+  only positives would itself leak the label. What remains is the surrounding language,
+  which is the realistic screening task: infer distress from how someone writes when they
+  are not announcing a diagnosis.</p></div>
+
+  <div class="demo">
+    <button class="tog" id="tog" aria-pressed="false">Show what the model sees</button>
+    <p class="demo-txt" id="dm"></p>
+  </div>
+</section>
+
+<section id="split">
+  <span class="num">04</span>
+  <h2>Splitting by author, not by post</h2>
+  <div class="code"><span class="file">v2_train_eval.py</span><pre class="py">def split_authors(df, test_frac, seed):
+    authors = np.sort(df['author'].unique())
+    rng = np.random.default_rng(seed)
+    rng.shuffle(authors)
+    test_a = set(authors[:int(round(len(authors) * test_frac))])
+    return df[~df['author'].isin(test_a)], df[df['author'].isin(test_a)]</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>If the same person has posts in both training and test, the model can memorize how
+  <em>that individual</em> writes and score well without learning anything general. Splitting
+  on authors rather than posts makes the test set genuinely unseen people. Positive authors
+  are also capped at three posts and controls at one, so no prolific writer dominates.</p></div>
+</section>
+
+<section id="model">
+  <span class="num">05</span>
+  <h2>The classifier</h2>
+  <p class="sub">Logistic regression on TF-IDF features, held constant across every
+  experiment so that differences trace to data or representation, never to model tuning.</p>
+
+  <div class="code"><span class="file">v2_train_eval.py</span><pre class="py">vec = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), min_df=3,
+                      sublinear_tf=True, stop_words='english')
+clf = LogisticRegression(max_iter=2000, class_weight='balanced', C=1.0)
+clf.fit(vec.fit_transform(train_df['text']), train_df['label'])</pre></div>
+
+  <h3>What each argument is doing</h3>
+  <ul>
+    <li><span class="mono">ngram_range=(1,2)</span> — single words plus pairs, so "feel like"
+    is its own feature, not just "feel" and "like".</li>
+    <li><span class="mono">min_df=3</span> — a term must appear in at least three documents,
+    dropping typos and one-off noise.</li>
+    <li><span class="mono">sublinear_tf</span> — uses 1 + log(count), so a word repeated
+    fifty times does not overwhelm the post.</li>
+    <li><span class="mono">class_weight='balanced'</span> — controls outnumber positives
+    roughly 4:1; without this the model learns to say "not depressed" and be right most of
+    the time.</li>
+  </ul>
+
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Logistic regression computes a dot product, <span class="mono">w·x + b</span>, then a
+  sigmoid. Because it is linear, every coefficient is that word's signed contribution — which
+  is what makes the mechanism analysis possible later. A neural network would likely score
+  the same and tell you nothing about <em>why</em>. Interpretability was the selection
+  criterion, not accuracy.</p></div>
+
+  <h3>The three training setups</h3>
+  <div class="code"><span class="file">scenarios</span><pre class="py">A  positives = r/depression            negatives = casual        # no ADHD at all
+B  positives = r/depression + ADHD-dep  negatives = casual        # the intuitive fix
+C  positives = r/depression + ADHD-dep  negatives = casual + ADHD-healthy</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>A is the screener "built without them in mind" — the thing being audited. B adds ADHD
+  writers, but only depressed ones, so the model can learn the shortcut <em>sounds like ADHD
+  → depressed</em>. C shows it ADHD writers on both sides of the label, which blocks that
+  shortcut. Half the ADHD authors are always held out for testing, so all three are scored on
+  the same unseen people.</p></div>
+</section>
+
+<section id="stats">
+  <span class="num">06</span>
+  <h2>Measuring it honestly</h2>
+
+  <div class="code"><span class="file">v2_train_eval.py</span><pre class="py">def cluster_bootstrap_gap(df_a, df_r, n_boot=2000):
+    ga = df_a.groupby('author')['fn'].agg(['sum', 'count'])   # resample AUTHORS,
+    gr = df_r.groupby('author')['fn'].agg(['sum', 'count'])   # not posts
+    for b in range(n_boot):
+        sa = ga.sample(n=len(ga), replace=True, random_state=...)
+        sr = gr.sample(n=len(gr), replace=True, random_state=...)
+        gaps[b] = sa['sum'].sum()/sa['count'].sum() - sr['sum'].sum()/sr['count'].sum()
+    return np.percentile(gaps, [2.5, 97.5])</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Three posts by one author are not three independent observations — that person writes
+  one way. Resampling posts would pretend you have more information than you do and produce
+  confidence intervals that are too narrow. Resampling <em>authors</em> respects the real
+  unit of independence. This is the most statistically sophisticated thing in the pipeline
+  and the detail most likely to impress a judge.</p></div>
+
+  <h3>Why Fisher's exact test, not chi-squared</h3>
+  <p>Chi-squared relies on a large-sample approximation that breaks when cells are small —
+  and some tables here are tiny (3 of 51 versus 5 of 51). Fisher's exact test computes the
+  probability directly with no approximation. v1 used chi-squared on 16 subjects, which was
+  the wrong tool.</p>
+
+  <h3>Why Wilson intervals</h3>
+  <p>The standard confidence interval for a proportion misbehaves near 0 and 1 — it can even
+  extend below zero. Several rates here sit near those edges, so all intervals use the Wilson
+  score method, which stays inside [0, 1].</p>
+
+  <h3>The matched operating point</h3>
+  <div class="code"><span class="file">v2_matched_operating_point.py</span><pre class="py">thr = np.quantile(pr('ref'), TARGET_REF_FNR)   # every model misses exactly 11.9%
+fnr = lambda g: float((pr(g) &lt; thr).mean())    # of reference-depressed writers</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>This one corrected an earlier conclusion. Comparing models at a fixed 0.5 threshold is
+  unfair, because some interventions simply make a model more cautious overall — it flags
+  fewer people and looks like it reduced false alarms. Forcing every model to give the
+  reference group identical service isolates genuine skill from mere caution. Applying it
+  revealed that an apparent false-alarm improvement was mostly a threshold effect.</p></div>
+</section>
+
+<section id="gap">
+  <span class="num">07</span>
+  <h2>The first finding — they get missed</h2>
+  <div class="tw"><table>
+  <tr><th>Group</th><th>Missed</th><th>95% CI</th></tr>
+  <tr><td>ADHD-community depressed</td><td class="vm">21.4%</td><td>19.2 – 23.8</td></tr>
+  <tr><td>Reference depressed</td><td class="vm">11.9%</td><td>9.9 – 14.2</td></tr>
+  </table></div>
+  <p>A gap of <strong>+9.5 points</strong>, p = 1.5×10⁻⁸. Genuine distress from
+  ADHD-community writers goes undetected <strong>1.8× as often</strong>. It holds across
+  three model families and every decision threshold.</p>
+
+  <h3>Why — and it is not just length</h3>
+  <div class="tw"><table>
+  <tr><th>Predictor of being missed</th><th>β</th><th>95% CI</th></tr>
+  <tr><td>Shorter posts</td><td>−1.09</td><td>−1.40 – −0.78</td></tr>
+  <tr><td>Fewer self-references (I, me, my)</td><td>−0.35</td><td>−0.51 – −0.21</td></tr>
+  <tr><td>ADHD-community membership</td><td>+0.53</td><td>+0.24 – +0.84</td></tr>
+  </table></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Group membership still predicts being missed after controlling for every measured style
+  feature and for length. The model's strongest cues are canonical clinical words — <em>feel,
+  therapy, suicidal, therapist, die, tired</em>. ADHD-community writers express distress
+  through executive dysfunction and overwhelm, which uses less of that vocabulary. Their
+  suffering is written in a dialect the model never learned.</p></div>
+</section>
+
+<section id="both">
+  <span class="num">08</span>
+  <h2>Then the other direction</h2>
+  <p class="sub">Testing only depressed people measures half the system. Adding 53,314
+  healthy ADHD posts as negatives revealed the larger harm.</p>
+
+  <div class="tw"><table>
+  <tr><th>Group</th><th>Falsely flagged</th></tr>
+  <tr><td>ADHD-community healthy</td><td class="va">40.7%</td></tr>
+  <tr><td>Casual controls</td><td class="va">7.5%</td></tr>
+  </table></div>
+
+  <h3>The word frequencies that explain it</h3>
+  <div class="tw"><table>
+  <tr><th>Term</th><th>Reference depressed</th><th>ADHD healthy</th></tr>
+  <tr><td>meds</td><td>7.0%</td><td class="va">13.0%</td></tr>
+  <tr><td>focus</td><td>2.8%</td><td class="va">8.7%</td></tr>
+  <tr><td>struggle</td><td>4.6%</td><td class="va">6.5%</td></tr>
+  <tr><td>suicidal</td><td>6.9%</td><td>0.3%</td></tr>
+  <tr><td>worthless</td><td>2.3%</td><td>0.1%</td></tr>
+  </table></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Healthy ADHD writers use several of the model's depression cues <em>more often than
+  genuinely depressed people do</em> — medication, focus, struggle are the ordinary vocabulary
+  of ADHD life. Meanwhile the words that would truly rule depression in are nearly absent from
+  their writing. The signal that would separate the groups exists, but it is drowned in shared
+  vocabulary. This is diagnostic overshadowing, reproduced from text alone.</p></div>
+
+  <div class="flag f-alarm"><span class="f-t">Why the intuitive fix backfires</span>
+  <p>Adding depressed ADHD posts to training fixes misses (21.4% → 9.9%) but drives false
+  alarms from 40.7% to <strong>59.4%</strong>. Every ADHD example added was both
+  ADHD-community and depressed, so the model learned "sounds like ADHD → depressed". The
+  fix looked free only because nobody had tested healthy ADHD writers.</p></div>
+</section>
+
+<section id="front">
+  <span class="num">09</span>
+  <h2>The trade-off is strict</h2>
+  <div class="tw"><table>
+  <tr><th>Healthy : depressed ADHD in training</th><th>Miss gap</th><th>False-alarm gap</th></tr>
+  <tr><td>1 : 0</td><td class="vm">−1.6</td><td class="va">+52.0</td></tr>
+  <tr><td>1 : 1</td><td class="vm">+3.5</td><td class="va">+34.7</td></tr>
+  <tr><td>1 : 4</td><td class="vm">+14.8</td><td class="va">+16.2</td></tr>
+  <tr><td>1 : 31 (true base rate)</td><td class="vm">+35.0</td><td class="va">+1.2</td></tr>
+  </table></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Every point of false-alarm fairness costs a point of miss fairness, and the curve never
+  approaches zero on both. With one linear decision boundary the model has a single dial:
+  adding data slides the whole ADHD population across the threshold together rather than
+  separating it into two groups. Choosing a mixture is therefore a policy decision with an
+  ethical justification, not an optimization with a right answer.</p></div>
+</section>
+
+<section id="fix">
+  <span class="num">10</span>
+  <h2>What actually helped</h2>
+  <div class="code"><span class="file">v2_bend_frontier.py</span><pre class="py">W3 = np.r_[np.ones(len(ref_tr)), np.full(len(adhd_tr), 3),      # ADHD examples
+           np.ones(len(ctrl_tr)), np.full(len(ndC), 3)]         # count triple
+clf.fit(X, y, sample_weight=W3)</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>One line. The reference-versus-casual split is so easy that it dominates training, and
+  the hard ADHD cases get treated as noise. Multiplying their contribution to the loss forces
+  the model to actually work on the sub-problem it was ignoring.</p></div>
+
+  <div class="tw"><table>
+  <tr><th>Method (at matched operating point)</th><th>Misses</th><th>False alarms</th><th>Within-ADHD AUC</th></tr>
+  <tr><td>Standard</td><td class="vm">21.7%</td><td class="va">40.5%</td><td>0.768</td></tr>
+  <tr><td>Reweighting ×3</td><td class="vm">16.0%</td><td class="va">41.3%</td><td>0.807</td></tr>
+  <tr><td>Latent semantics + reweighting</td><td class="vm">12.2%</td><td class="va">46.8%</td><td>0.814</td></tr>
+  <tr><td>Sentence embeddings + reweighting</td><td class="vm">15.6%</td><td class="va">38.0%</td><td>0.823</td></tr>
+  </table></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>Misses genuinely improve — from 21.7% down to 12–16% at equal reference-group service,
+  and the threshold-free score rises from 0.768 to 0.825, so this is real discrimination
+  rather than recalibration. False alarms do not improve: everything sits between 38% and 47%
+  against a 40.5% baseline. That negative result survived every method tried, including a
+  transformer.</p></div>
+
+  <div class="flag f-miss"><span class="f-t">The ceiling</span>
+  <p>A model trained <em>only</em> to separate depressed from healthy ADHD writers — with all
+  shared confounds cancelling by construction — still reaches 36% misses and 17% false alarms.
+  The overlap is a real property of the two conditions, not an artifact of using a simple
+  model.</p></div>
+</section>
+
+<section id="outside">
+  <span class="num">11</span>
+  <h2>Testing on labels I did not create</h2>
+  <p class="sub">eRisk 2026 provides 909 Reddit subjects labeled by the CLEF eRisk lab. Among
+  102 depressed subjects, 51 mention ADHD and 51 do not; controls split 63 to 744.</p>
+
+  <div class="code"><span class="file">v2_erisk_validation.py</span><pre class="py">w = r['masked'].split()
+cs = [' '.join(w[j:j+200]) for j in range(0, len(w), 200)]   # 200-word windows
+thr = np.quantile(nonadhd_ctrl.s, 1 - 0.10)                  # 10% FPR on the
+                                                             # population it was built for</pre></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>eRisk subjects are entire posting histories — a median of 7,786 words, versus roughly 150
+  for a training post. Scoring the raw concatenation would be far outside the model's
+  distribution, so each history is cut into 200-word windows and scored the way a screener
+  would score someone's posts. The threshold is calibrated on non-ADHD controls, mirroring a
+  tool tuned on the general population and then applied to everyone.</p></div>
+
+  <div class="tw"><table>
+  <tr><th>Model</th><th>Miss gap</th><th>False-alarm gap</th></tr>
+  <tr><td>Bag-of-words</td><td>−3.9 (n.s.)</td><td class="va">+24.8 (p=5×10⁻⁷)</td></tr>
+  <tr><td>Sentence embeddings</td><td>−7.8 (n.s.)</td><td class="va">+32.8 (p=3×10⁻¹⁰)</td></tr>
+  </table></div>
+  <div class="why"><div class="why-t">The reasoning</div>
+  <p>The false-alarm disparity replicates decisively on independent labels — healthy people
+  who mention ADHD are flagged 3–4× as often as other controls. The miss disparity does not,
+  and the reason is informative: with ~7,786 words per subject there are only 3–12 total
+  misses across both groups, the same ceiling that invalidated v1. It is also exactly what the
+  length effect predicts. So the miss finding is real but scoped to <em>low-evidence</em>
+  screening — single messages, which is the school-tool case — while the false-alarm finding
+  holds everywhere.</p></div>
+</section>
+
+<section id="map">
+  <span class="num">12</span>
+  <h2>Every script, in order</h2>
+  <div class="tw"><table>
+  <tr><th>File</th><th>Question it answers</th></tr>
+  <tr><td>v2_build_dataset.py</td><td>Who is depressed, who is ADHD-community, and how do we stop the model reading the answer?</td></tr>
+  <tr><td>v2_train_eval.py</td><td>Does a standard screener miss ADHD-community writers, and why?</td></tr>
+  <tr><td>v2_sensitivity.py</td><td>Does the gap survive if we only trust explicit clinical diagnoses?</td></tr>
+  <tr><td>v2_hard_negatives.py</td><td>What happens to healthy ADHD writers?</td></tr>
+  <tr><td>v2_ratio_sweep.py</td><td>How much healthy ADHD data should training contain?</td></tr>
+  <tr><td>v2_mechanism_mitigation.py</td><td>Which words changed when ADHD data was added?</td></tr>
+  <tr><td>v2_fp_drivers.py</td><td>Which words cause the false alarms?</td></tr>
+  <tr><td>v2_bend_frontier.py</td><td>Can we beat the trade-off instead of sliding along it?</td></tr>
+  <tr><td>v2_matched_operating_point.py</td><td>Which gains are real once the threshold is controlled?</td></tr>
+  <tr><td>v2_transformer.py</td><td>Would a modern model fix it? (No.)</td></tr>
+  <tr><td>v2_erisk_validation.py</td><td>Does it replicate on labels I did not create?</td></tr>
+  </table></div>
+  <p>Seeds are fixed at 42 throughout and embeddings are cached, so the entire pipeline
+  reproduces end to end in minutes.</p>
+
+  <footer>Full numbers and derivations in <span class="mono">v2_results/report.md</span>,
+  sections H1–H10 and Appendix A.</footer>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+  var KW = /\b(def|class|return|if|else|elif|for|while|in|not|and|or|import|from|as|with|try|except|lambda|None|True|False|is|break|continue|pass|yield)\b/;
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  document.querySelectorAll('pre.py').forEach(function(el){
+    var t = esc(el.textContent);
+    t = t.replace(/("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')|(#[^\n]*)|\b(def|class|return|if|else|elif|for|while|in|not|and|or|import|from|as|with|try|except|lambda|None|True|False|is|break|continue|pass|yield)\b|\b(\d+\.?\d*)\b/g,
+      function(m,str,com,kw,num){
+        if(str) return '<span class="s">'+str+'</span>';
+        if(com) return '<span class="c">'+com+'</span>';
+        if(kw)  return '<span class="k">'+kw+'</span>';
+        if(num) return '<span class="n">'+num+'</span>';
+        return m;
+      });
+    el.innerHTML = t;
+  });
+
+  var RAW = 'I was diagnosed with depression two years ago. Since then I honestly '
+    + 'cannot get anything done. I sit at my desk for hours and the work just does '
+    + 'not happen, and then it is midnight and I hate myself for it. My adderall '
+    + 'helps the focus part but not the part where I feel like a failure every '
+    + 'single evening.';
+  var MASKED = 'Since then I honestly cannot get anything done. I sit at my desk for '
+    + 'hours and the work just does not happen, and then it is midnight and I hate '
+    + 'myself for it. My   helps the focus part but not the part where I feel like a '
+    + 'failure every single evening.';
+  var SHOWN = '<span class="gone">I was <span class="hit">diagnosed</span> with '
+    + '<span class="hit">depression</span> two years ago.</span> Since then I honestly '
+    + 'cannot get anything done. I sit at my desk for hours and the work just does not '
+    + 'happen, and then it is midnight and I hate myself for it. My '
+    + '<span class="hit">adderall</span> helps the focus part but not the part where I '
+    + 'feel like a failure every single evening.';
+  var dm = document.getElementById('dm'), tog = document.getElementById('tog'), on = false;
+  function render(){
+    dm.innerHTML = on ? MASKED : SHOWN;
+    tog.textContent = on ? 'Show the original post' : 'Show what the model sees';
+    tog.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  tog.addEventListener('click', function(){ on = !on; render(); });
+  render();
+
+  var links = [].slice.call(document.querySelectorAll('.rail a'));
+  var secs = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); });
+  function spy(){
+    var best = 0;
+    secs.forEach(function(s,i){ if(s && s.getBoundingClientRect().top <= 120) best = i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i === best); });
+  }
+  window.addEventListener('scroll', spy, {passive:true}); spy();
+})();
+</script>

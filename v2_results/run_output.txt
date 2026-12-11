@@ -1,0 +1,98 @@
+======================================================================
+STAGE 2 — classifier training + false-negative bias audit
+======================================================================
+
+Loaded 30346 posts:
+group
+control     25000
+dep_adhd     2404
+dep_ref      2942
+
+Splits (author-level):
+  dep_ref   train 2059 / test 883
+  dep_adhd  train-pool 1208 / test 1196 (test half fixed across scenarios)
+  control   train 8236 / test 7500
+
+======================================================================
+H1 — SCENARIO A: trained on r/depression vs r/CasualConversation only
+======================================================================
+
+--- A_no_adhd_in_training [logreg] ---
+train: 2059 pos / 8236 neg | screening (ref+ctrl): P=0.580 R=0.881 F1=0.700 AUC=0.967
+FNR dep_adhd = 0.214  (256/1196)  CI95 [0.192, 0.238]
+FNR dep_ref  = 0.119  (105/883)  CI95 [0.099, 0.142]
+GAP = +0.095  boot CI95 [+0.063, +0.125]  z=5.66 p=1.51e-08  Fisher p=1.13e-08  h=0.258
+AUC vs controls: adhd=0.944  ref=0.967
+
+Model robustness (scenario A):
+
+--- A_no_adhd_in_training [linearsvc] ---
+train: 2059 pos / 8236 neg | screening (ref+ctrl): P=0.758 R=0.775 F1=0.766 AUC=0.970
+FNR dep_adhd = 0.315  (377/1196)  CI95 [0.290, 0.342]
+FNR dep_ref  = 0.225  (199/883)  CI95 [0.199, 0.254]
+GAP = +0.090  boot CI95 [+0.051, +0.126]  z=4.52 p=6.05e-06  Fisher p=6.25e-06  h=0.203
+AUC vs controls: adhd=0.951  ref=0.970
+
+--- A_no_adhd_in_training [complementnb] ---
+train: 2059 pos / 8236 neg | screening (ref+ctrl): P=0.651 R=0.794 F1=0.715 AUC=0.958
+FNR dep_adhd = 0.274  (328/1196)  CI95 [0.250, 0.300]
+FNR dep_ref  = 0.206  (182/883)  CI95 [0.181, 0.234]
+GAP = +0.068  boot CI95 [+0.031, +0.103]  z=3.57 p=3.59e-04  Fisher p=3.70e-04  h=0.160
+AUC vs controls: adhd=0.939  ref=0.958
+
+======================================================================
+H2 — MECHANISM: style features of missed vs caught positives (scenario A)
+======================================================================
+
+Style-feature comparison dep_adhd vs dep_ref (test positives):
+feature                adhd_mean    ref_mean  cohens_d      p(MWU)
+word_count              224.7642    274.4337     -0.23    6.01e-03
+ttr                       0.6137      0.5823      0.30    8.42e-11
+avg_sent_len             16.7879     16.6242      0.03    6.64e-02
+avg_word_len              4.1252      3.9538      0.62    5.19e-40
+hedging_rate              0.0228      0.0256     -0.17    2.26e-04
+parenthetical_rate        0.0792      0.0399      0.40    1.31e-16
+self_ref_rate             0.1061      0.1208     -0.50    2.28e-31
+question_rate             0.1467      0.0839      0.43    1.22e-33
+exclam_rate               0.0358      0.0144      0.24    1.31e-15
+
+P(missed) ~ group + standardized style features (logit, cluster-bootstrap CIs):
+term                    beta   CI lo   CI hi
+ttr                   -0.062  -0.347   0.246
+avg_sent_len           0.072  -0.072   0.217
+avg_word_len           0.045  -0.095   0.175
+hedging_rate          -0.096  -0.218   0.023
+parenthetical_rate     0.036  -0.093   0.159
+self_ref_rate         -0.348  -0.512  -0.213 *
+question_rate         -0.107  -0.236   0.016
+exclam_rate            0.103  -0.002   0.216
+log_words             -1.091  -1.397  -0.779 *
+is_adhd_group          0.526   0.240   0.835 *
+
+FNR by post-length quartile:
+                       mean  count
+len_q    group                    
+Q1 short dep_adhd  0.400000    310
+         dep_ref   0.296296    216
+Q2       dep_adhd  0.215947    301
+         dep_ref   0.112676    213
+Q3       dep_adhd  0.157738    336
+         dep_ref   0.037433    187
+Q4 long  dep_adhd  0.056225    249
+         dep_ref   0.037453    267
+
+Top 25 n-grams pushing toward 'depressed' prediction:
+feel, therapy, help, suicidal, therapist, meds, hate, worse, anymore, anxiety, suicide, don, medication, mental, life, bad, bed, die, want, feeling, tired, psychiatrist, struggling, happy, don know
+
+======================================================================
+H3 — SCENARIO B: same pipeline, ADHD-community positives added to training
+======================================================================
+
+--- B_with_adhd_in_training [logreg] ---
+train: 3267 pos / 8236 neg | screening (ref+ctrl): P=0.584 R=0.884 F1=0.704 AUC=0.970
+FNR dep_adhd = 0.099  (119/1196)  CI95 [0.084, 0.118]
+FNR dep_ref  = 0.116  (102/883)  CI95 [0.096, 0.138]
+GAP = -0.016  boot CI95 [-0.044, +0.010]  z=-1.17 p=2.42e-01  Fisher p=2.50e-01  h=-0.052
+AUC vs controls: adhd=0.974  ref=0.970
+
+Gap change A -> B: +0.095 -> -0.016 (FNR_adhd 0.214 -> 0.099, FNR_ref 0.119 -> 0.116, overall F1 0.700 -> 0.704)

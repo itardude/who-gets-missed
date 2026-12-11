@@ -1,0 +1,22 @@
+# Raw Reddit archives (too large for GitHub; re-download from Arctic Shift)
+*.jsonl
+
+# eRisk data is under a CLEF user agreement and must not be redistributed
+eRisk26-datasets/
+
+# Built datasets and outputs that contain Reddit post text or usernames
+combined_dataset.csv
+test_results.csv
+v2_dataset.csv
+v2_audit_samples.csv
+v2_results/adhd_selfreport_audit.csv
+v2_results/test_predictions_*.csv
+
+# Caches
+v2_results/emb_cache.npz
+__pycache__/
+*.pyc
+
+# Local settings and personal notes
+.claude/
+new 5.txt

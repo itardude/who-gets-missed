@@ -1,0 +1,117 @@
+==============================================================================
+STEP 1 — top keywords, r/ADHD vs r/CasualConversation
+==============================================================================
+
+Collecting r/ADHD and r/depression author sets ...
+  authors to exclude from the casual group: 138,194
+
+Loading posts ...
+  adhd: dropped 35 non-English posts
+  adhd: 121,152 usable posts -> 80,031 after 1 post/author (17s)
+  casual: dropped 583 non-English posts
+  casual: 54,113 usable posts -> 33,544 after 1 post/author (7s)
+  balanced: 33,544 posts per group, each from a different author
+  median words/post: ADHD 147, casual 106
+  casual posts that still mention ADHD: 129 (0.38%)
+
+Counting words ...
+  vocabulary ranked: 6,844 words (in >= 50 posts)
+
+==============================================================================
+A. ALL WORDS  (ADHD / cas = uses per 1,000 words)
+==============================================================================
+r/ADHD-leaning       z   ADHD    cas    casual-leaning       z   ADHD    cas
+adhd               104   6.99   0.03    we                 -50   1.34   4.02
+medication          56   2.04   0.03    you                -44   4.92   8.65
+mg                  54   1.91   0.01    her                -39   1.25   3.17
+meds                53   1.84   0.02    friends            -38   0.55   1.93
+diagnosed           50   1.68   0.03    love               -32   0.60   1.73
+adderall            45   1.28   0.00    she                -31   1.70   3.31
+vyvanse             43   1.21   0.00    friend             -30   0.29   1.10
+diagnosis           37   0.88   0.00    he                 -30   1.99   3.63
+i                   37  51.92  43.76    people             -30   1.96   3.59
+taking              36   1.50   0.30    your               -28   1.49   2.83
+symptoms            35   0.84   0.03    our                -27   0.47   1.31
+focus               34   1.03   0.12    guy                -26   0.08   0.57
+doctor              34   0.95   0.08    the                -26  23.75  28.03
+dose                32   0.66   0.01    their              -26   0.74   1.67
+psychiatrist        31   0.65   0.01    girl               -25   0.07   0.50
+anxiety             31   1.10   0.22    him                -25   0.93   1.91
+help                30   2.06   0.82    were               -24   0.72   1.58
+ritalin             30   0.56   0.00    a                  -24  21.52  25.38
+my                  29  20.04  15.92    favorite           -23   0.04   0.37
+have                28  10.46   7.60    his                -23   0.68   1.44
+effects             28   0.59   0.03    chat               -22   0.03   0.33
+brain               28   0.88   0.17    are                -22   2.87   4.25
+take                28   1.97   0.84    world              -21   0.18   0.62
+prescribed          28   0.50   0.01    reddit             -21   0.14   0.54
+concerta            27   0.47   0.00    us                 -20   0.35   0.87
+
+==============================================================================
+B. CONTENT WORDS ONLY — condition/drug terms and function words removed
+==============================================================================
+r/ADHD-leaning       z   ADHD    cas    casual-leaning       z   ADHD    cas
+medication          56   2.04   0.03    friends            -38   0.55   1.93
+mg                  54   1.91   0.01    love               -32   0.60   1.73
+meds                53   1.84   0.02    friend             -30   0.29   1.10
+taking              36   1.50   0.30    people             -30   1.96   3.59
+symptoms            35   0.84   0.03    guy                -26   0.08   0.57
+focus               34   1.03   0.12    girl               -25   0.07   0.50
+doctor              34   0.95   0.08    favorite           -23   0.04   0.37
+dose                32   0.66   0.01    chat               -22   0.03   0.33
+psychiatrist        31   0.65   0.01    world              -21   0.18   0.62
+anxiety             31   1.10   0.22    reddit             -21   0.14   0.54
+help                30   2.06   0.82    movie              -20   0.05   0.34
+effects             28   0.59   0.03    man                -20   0.08   0.39
+brain               28   0.88   0.17    fun                -20   0.17   0.55
+take                28   1.97   0.84    birthday           -20   0.03   0.28
+prescribed          28   0.50   0.01    what's             -20   0.22   0.63
+advice              25   1.08   0.34    happy              -19   0.25   0.70
+get                 25   4.58   2.96    nice               -19   0.14   0.49
+tasks               24   0.49   0.04    someone            -18   0.76   1.39
+xr                  23   0.35   0.00    men                -18   0.01   0.22
+prescription        23   0.36   0.01    movies             -18   0.04   0.28
+appointment         22   0.40   0.04    family             -18   0.40   0.87
+task                22   0.39   0.03    one                -18   1.95   2.88
+struggle            22   0.54   0.10    city               -18   0.05   0.28
+need                22   1.78   0.92    let's              -17   0.05   0.29
+work                22   2.72   1.63    christmas          -17   0.03   0.23
+
+==============================================================================
+C. FUNCTION WORDS ONLY — writing style
+==============================================================================
+r/ADHD-leaning       z   ADHD    cas    casual-leaning       z   ADHD    cas
+i                   37  51.92  43.76    we                 -50   1.34   4.02
+my                  29  20.04  15.92    you                -44   4.92   8.65
+have                28  10.46   7.60    her                -39   1.25   3.17
+can't               23   2.19   1.18    she                -31   1.70   3.31
+i'm                 23   9.02   6.87    he                 -30   1.99   3.63
+i've                21   4.01   2.69    your               -28   1.49   2.83
+any                 21   2.94   1.86    our                -27   0.47   1.31
+been                20   4.19   2.90    the                -26  23.75  28.03
+has                 19   2.99   2.00    their              -26   0.74   1.67
+do                  17   6.27   4.91    him                -25   0.93   1.91
+on                  16   8.15   6.67    were               -24   0.72   1.58
+with                16   9.34   7.77    a                  -24  21.52  25.38
+am                  16   3.64   2.70    his                -23   0.68   1.44
+myself              15   2.08   1.41    are                -22   2.87   4.25
+because             14   3.47   2.63    us                 -20   0.35   0.87
+
+Top-100 ADHD-leaning words by kind:
+kind
+content      72
+function     16
+condition    12
+Top-100 casual-leaning words by kind:
+kind
+content     71
+function    29
+
+==============================================================================
+D. CLASSIFY  adhd vs casual — logistic regression, 30% held-out authors
+==============================================================================
+  all words                              22,589 features   acc 0.944   AUC 0.987
+  masked (v2 condition terms removed)    22,533 features   acc 0.915   AUC 0.975
+  function words only                       205 features   acc 0.762   AUC 0.841
+
+Saved -> C:\Users\tariq\OneDrive\Documents\ihsaan\Independent Research\keyword_results\keywords.csv, C:\Users\tariq\OneDrive\Documents\ihsaan\Independent Research\keyword_results\classifier.csv

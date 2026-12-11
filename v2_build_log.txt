@@ -1,0 +1,37 @@
+======================================================================
+STAGE 1 — building v2 dataset (RSDD/SMHD-style self-report labels)
+======================================================================
+
+Scanning r/depression for depression self-reports ...
+  depression: scanned 28914 usable posts -> kept 3239 (5s)
+
+Scanning r/ADHD for comorbid depression self-reports ...
+  adhd: scanned 121187 usable posts -> kept 2407 (9s)
+
+Collecting r/ADHD author set for cross-membership exclusion ...
+  r/ADHD distinct authors: 109478
+  dep_ref: removed 214 posts by authors who also post in r/ADHD
+  dep_ref: removed 66 posts mentioning ADHD
+
+Scanning r/CasualConversation for clean controls ...
+  casual: scanned 57628 usable posts -> kept 51614 (30s)
+  control: removed 2031 posts by mental-health-subreddit authors
+
+======================================================================
+DATASET SUMMARY
+======================================================================
+          posts  authors  median_words
+group                                 
+control   25000    25000         112.0
+dep_adhd   2404     2268         183.0
+dep_ref    2942     2790         199.0
+
+Positive tier breakdown:
+group     tier
+dep_adhd  diag     954
+          self    1450
+dep_ref   diag     494
+          self    2448
+
+Saved -> C:\Users\tariq\OneDrive\Documents\ihsaan\Independent Research\v2_dataset.csv
+Saved -> v2_audit_samples.csv (label precision spot-check)
